@@ -1,0 +1,115 @@
+﻿@model InsuredViewModel
+
+@{
+    ViewData["Title"] = "Insured Details";
+}
+
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" />
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Insurance Details List</h3>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Add Insurance Details
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <table id="insuredTable" class="table table-bordered table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Policy No</th>
+                    <th>Insured Name</th>
+                    <th>Mobile No</th>
+                    <th>Email</th>
+                    <th>Date Of Loss</th>
+                    <th>State</th>
+                    <th>City</th>
+                    <th width="150">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.InsuredList != null && Model.InsuredList.Any())
+                {
+                    @foreach (var item in Model.InsuredList)
+                    {
+                        <tr>
+                            <td>@item.PolicyNo</td>
+                            <td>@item.InsuredName</td>
+                            <td>@item.MobileNo</td>
+                            <td>@item.EmailId</td>
+                            <td>@item.DateOfLoss.ToString("dd/MM/yyyy")</td>
+                            <td>@item.State</td>
+                            <td>@item.City</td>
+
+                            <td>
+                                <a asp-action="Edit"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-warning btn-sm">
+                                    Edit
+                                </a>
+
+                                <a asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-danger btn-sm"
+                                       onclick="return confirm('Are you sure you want to delete this record?');">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            No Records Found
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+@section Scripts
+{
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <script>
+        $(document).ready(function () {
+
+        $('#insuredTable').DataTable({
+        pageLength: 10,
+        lengthMenu: [10, 25, 50, 100],
+        ordering: true,
+        searching: true,
+        responsive: true,
+
+        language: {
+        search: "Search:",
+        lengthMenu: "Show _MENU_ records",
+        info: "Showing _START_ to _END_ of _TOTAL_ records",
+        infoEmpty: "No records available",
+        emptyTable: "No records found",
+        paginate: {
+        first: "First",
+        last: "Last",
+        next: "Next",
+        previous: "Previous"
+        }
+        }
+        });
+
+        });
+    </script>
+}
+

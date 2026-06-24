@@ -1,0 +1,136 @@
+﻿@using Domain.Entities
+@model InsuredDetailDTO
+
+@{
+    ViewData["Title"] = "Update Insured Details";
+}
+
+<form asp-action="Update" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row">
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label asp-for="PolicyNo"></label>
+                <input asp-for="PolicyNo" class="form-control" />
+                <span asp-validation-for="PolicyNo" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="InsuredName"></label>
+                <input asp-for="InsuredName" class="form-control" />
+                <span asp-validation-for="InsuredName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="MobileNo"></label>
+                <input asp-for="MobileNo" class="form-control" />
+                <span asp-validation-for="MobileNo" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="EmailId"></label>
+                <input asp-for="EmailId" class="form-control" />
+                <span asp-validation-for="EmailId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label asp-for="DateOfLoss"></label>
+                <input asp-for="DateOfLoss" type="date" class="form-control" />
+                <span asp-validation-for="DateOfLoss" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="State"></label>
+                <span class="text-danger">*</span>
+                <select asp-for="State"
+                        asp-items="Model.States"
+                        class="form-select">
+                    <option value="">--Select State--</option>
+                </select>
+                <span asp-validation-for="State" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="City"></label>
+                <span class="text-danger">*</span>
+                <select asp-for="City" asp-items="Model.Cities" class="form-select">
+                    <option value="">--Select City--</option>
+                </select>
+                <span asp-validation-for="City" class="text-danger"></span>
+                <input type="hidden" id="hdnCity" value="@Model.City" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Address"></label>
+                <textarea asp-for="Address" class="form-control"></textarea>
+            </div>
+
+           
+        </div>
+        <br />
+
+       
+    </div>
+    <button type="submit" class="btn btn-primary">
+        Update
+    </button>
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+
+    <hr />
+</form>
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+
+               var selectedCity = $("#City").val();
+
+               $("#State").change(function () {
+
+                   var stateId = $(this).val();
+
+                   if (stateId) {
+                       $.ajax({
+                           url: '/Insured/GetCitiesByState',
+                           type: 'GET',
+                           data: { stateId: stateId },
+                           success: function (data) {
+
+                                var cityDropdown = $("#City");
+                                var selectedCity = $("#hdnCity").val();
+
+                                cityDropdown.empty();
+                                cityDropdown.append('<option value="">--Select City--</option>');
+
+                                $.each(data, function (i, city) {
+                                    cityDropdown.append($('<option>', {
+                                        value: city.id,
+                                        text: city.cityName
+                                    }));
+                                });
+
+                            if (selectedCity && cityDropdown.find('option[value="' + selectedCity + '"]').length > 0) {
+                                cityDropdown.val(selectedCity);
+                            } else {
+                                cityDropdown.val(""); // Select "--Select City--"
+                            }
+                           }
+                       });
+                   }
+               });
+
+               if ($("#State").val()) {
+                   $("#State").trigger('change');
+               }
+           });
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}
